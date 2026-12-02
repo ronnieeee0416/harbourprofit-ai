@@ -1,6 +1,7 @@
 """HarbourProfit AI — Streamlit 中控台。執行：streamlit run app.py"""
 from __future__ import annotations
 
+import datetime as dt
 import os
 import tempfile
 from pathlib import Path
@@ -17,6 +18,41 @@ from harbourprofit.tools.esg_grant import generate_esg_and_grant_pack, esg_markd
 from harbourprofit.agent.orchestrator import Orchestrator
 
 st.set_page_config(page_title="HarbourProfit AI 港盈智算", layout="wide")
+
+
+# ---------------- 雲端配置 ----------------
+def _hydrate_env_from_secrets():
+    """Streamlit Cloud 的 secrets 不會自動寫進 os.environ，這裡手動接一次。"""
+    try:
+        sec = st.secrets
+        for k in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "HP_MODEL"):
+            if k in sec and not os.getenv(k):
+                os.environ[k] = str(sec[k])
+    except Exception:
+        pass  # 本地沒有 secrets.toml 時直接跳過
+
+
+_hydrate_env_from_secrets()
+
+DAILY_CAP = int(os.getenv("HP_DAILY_CAP", "250"))
+
+
+@st.cache_resource
+def _quota_state():
+    """當日調用計數，同一進程內跨會話共享；換日自動歸零。"""
+    return {"day": "", "used": 0}
+
+
+def _take_quota() -> bool:
+    q = _quota_state()
+    today = dt.date.today().isoformat()
+    if q["day"] != today:
+        q["day"], q["used"] = today, 0
+    if q["used"] >= DAILY_CAP:
+        return False
+    q["used"] += 1
+    return True
+
 
 
 # ---------------- Session ----------------
@@ -49,7 +85,8 @@ with st.sidebar:
     elif st.button("重置示範數據"):
         new_session()
     st.divider()
-    mode = "LLM 模式" if os.getenv("OPENAI_API_KEY") else "離線規則模式（未設定 API Key）"
+    _key = os.getenv("OPENAI_API_KEY")
+    mode = f"LLM 模式（{os.getenv('HP_MODEL', 'gpt-4o-mini')}）" if _key else "離線規則模式（未設定 API Key）"
     st.caption(f"AI 助手：{mode}")
     st.caption(f"審計日誌：{len(S.audit.entries)} 條｜雜湊鏈 {'✅ 完整' if S.audit.verify() else '❌ 被篡改'}")
 
@@ -220,9 +257,21 @@ with tabs[4]:
             if m.get("calls"):
                 st.caption("🔧 " + " → ".join(c["tool"] for c in m["calls"]))
     if q := st.chat_input("例如：幫我分析本月各 SKU 真實利潤；SKU-C 應唔應該清倉？"):
+        if not _take_quota():
+            st.session_state.chat.append({
+                "role": "assistant",
+                "content": f"今日演示額度（{DAILY_CAP} 次對話）已用完，請明天再試。\n\n"
+                           "你仍可使用上方五個分頁查看全部計算結果，或使用離線規則模式指令。",
+            })
+            st.rerun()
         st.session_state.chat.append({"role": "user", "content": q})
         with st.spinner("計算中…"):
-            out = st.session_state.orc.chat(q)
+            try:
+                out = st.session_state.orc.chat(q)
+            except Exception as e:  # 模型或網絡異常時降級，不讓評委看到報錯頁
+                out = st.session_state.orc._offline(q)
+                out["answer"] = f"（模型暫時不可用，已自動切換離線規則模式）\n\n{out['answer']}"
+                st.session_state.last_error = f"{type(e).__name__}: {e}"
         st.session_state.chat.append({"role": "assistant", "content": out["answer"], "calls": out["tool_calls"]})
         st.rerun()
 

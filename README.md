@@ -14,6 +14,22 @@ streamlit run app.py                                    # 打開 http://localhos
 
 接入 LLM（可選，不接也能以離線規則模式 Demo）：複製 `.env.example` 為 `.env`，填入 Key 後 `export $(cat .env | xargs)` 再啟動。
 
+## 部署到 Streamlit Cloud
+
+1. 推送到 GitHub（public 倉庫）
+2. 在 share.streamlit.io 建 app：Branch `main`、Main file path `app.py`、Python 選 3.12
+3. 進入 app 的 **Settings → Secrets**，貼入以下內容（按實際供應商替換）：
+
+````toml
+OPENAI_API_KEY = "sk-..."
+OPENAI_BASE_URL = "https://api.deepseek.com"
+HP_MODEL = "deepseek-chat"
+HP_DAILY_CAP = "250"
+````
+
+`app.py` 的 `_hydrate_env_from_secrets()` 會把 secrets 注入環境變量（Streamlit 不會自動做這件事）。未設定 Key 時自動回落離線規則模式；`HP_DAILY_CAP` 是公開連結的每日對話上限，防止被刷。
+
+
 ## 目錄
 
 ```
