@@ -1,0 +1,5 @@
+po_id,sku,qty,unit_cost,currency,fx_booked,fx_settled,supplier
+PO-2611-01,SKU-A,2400,94.0,RMB,1.08,1.105,深圳康源食品
+PO-2611-02,SKU-B,3600,38.0,RMB,1.08,1.105,深圳康源食品
+PO-2611-03,SKU-D,2200,5.2,USD,7.8,7.79,NutriLab Inc.
+PO-2607-09,SKU-C,9000,26.0,RMB,1.075,1.075,東莞維康

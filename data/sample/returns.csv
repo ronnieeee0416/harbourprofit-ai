@@ -1,0 +1,7 @@
+sku,channel,units_returned,units_damaged,note
+SKU-A,HKTVmall,133,85,外箱凹陷/罐身變形
+SKU-A,萬寧,9,2,包裝破損
+SKU-B,HKTVmall,30,6,漏液
+SKU-B,萬寧,12,2,包裝破損
+SKU-C,HKTVmall,2,0,客戶改變主意
+SKU-D,HKTVmall,18,3,包裝破損

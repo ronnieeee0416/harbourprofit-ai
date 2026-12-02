@@ -1,0 +1,46 @@
+# HarbourProfit AI — 全局參數（所有可調假設集中於此，方便評審與審計追溯）
+period: "2026-11"
+base_currency: HKD
+
+# ---- Tool 1：異常偵測閾值 ----
+return_rate_baseline: 0.03        # 正常退貨率基線
+return_rate_alert: 0.08           # 超過即觸發 Human-in-the-loop 追問
+fx_alert_pct: 0.02                # 結算匯率偏離入帳匯率超過 2% 即提示
+reshelving_cost_per_unit: 6.00    # 退貨二次上架/質檢成本（HKD/件）
+
+# ---- 輕量碳 / 合規成本 ----
+shadow_carbon_price_hkd_per_t: 300   # 內部影子碳價（HKD/tCO2e），可設為 0
+esg_compliance_fee_hkd: 1500         # 每月 ESG 數據整理/驗證費用，按營收分攤
+
+# ---- 排放因子（請每年更新，並在報告中註明來源）----
+emission_factors:
+  CLP:  {value: 0.34, unit: "kgCO2e/kWh", year: 2025, source: "CLP Power HK – CO2e intensity of electricity sold 2025"}
+  HKE:  {value: 0.59, unit: "kgCO2e/kWh", year: 2025, source: "HK Electric Sustainability Report 2025"}
+  diesel_vehicle: {value: 2.614, unit: "kgCO2/litre", year: 2010, source: "EMSD/EPD GHG Guidelines for Buildings (HK) – 請自行核實"}
+
+# ---- Tool 3：決策模擬 ----
+cost_of_capital_annual: 0.08      # 資金成本（年化）
+
+# ---- Tool 4：港府資助規則（2025-03-14 起 BUD 配對比例 1:3）----
+grants:
+  BUD_general:
+    name: "BUD 專項基金 – 一般申請"
+    gov_ratio: 0.25
+    per_project_cap: 800000
+    cumulative_cap: 7000000
+    target_markets: ["Mainland", "ASEAN", "FTA_IPPA"]
+    source: "https://www.tid.gov.hk/en/our_work/support_for_trade_industry/bud.html"
+  BUD_ecommerce_easy:
+    name: "BUD 專項基金 – 電商易"
+    gov_ratio: 0.25
+    per_project_cap: 800000
+    cumulative_cap: 1000000
+    target_markets: ["Mainland", "ASEAN"]
+    source: "https://www.smefund.tid.gov.hk/english/bud/bud_home.html"
+  BUD_easy:
+    name: "BUD 專項基金 – 易 BUD"
+    gov_ratio: 0.25
+    per_project_cap: 150000
+    cumulative_cap: 7000000
+    target_markets: ["Mainland", "ASEAN", "FTA_IPPA"]
+    source: "https://fta.bud.hkpc.org/"

@@ -1,0 +1,8 @@
+# 版本固定：以下組合已在本機 81 項測試通過，避免雲端裝到不相容的新版本
+pandas==3.1.2
+PyYAML==6.0.4
+streamlit==1.68.0
+plotly==7.2.0
+openai==3.62.2
+pdfplumber==0.11.11
+pytest==9.2.0
